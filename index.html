@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4efff">
+<title>音樂生成師｜為每個當下，創作適合自己的音樂</title>
+<style>
+:root{
+  --lav:#a58bd3;--lav-dark:#755ba8;--lav-pale:#eee7fb;--cream:#fffdf8;
+  --ink:#393345;--muted:#81798d;--line:#e9e1f1;--white:#fff;
+  --green:#6f9d83;--shadow:0 12px 36px rgba(91,70,125,.09);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(135deg,#f8f4ff 0%,#fffdf8 48%,#f4f0fb 100%);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c8b7ed;outline-offset:2px}
+.app{max-width:1120px;margin:0 auto;padding:28px 22px 54px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:44px;height:44px;border-radius:16px;background:linear-gradient(145deg,#c6b2eb,#9277c5);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 7px 18px #b7a3df66}
+.brand-name{font-weight:800;font-size:18px;letter-spacing:.04em}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:-3px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ghost-btn{border:1px solid var(--line);background:#ffffffb8;color:var(--lav-dark);padding:8px 13px;border-radius:999px;font-size:13px}
+.hero{padding:34px 36px;border:1px solid #e9e0f5;border-radius:28px;background:linear-gradient(115deg,#f0eaff 0%,#fffaf2 100%);box-shadow:var(--shadow);margin-bottom:22px;position:relative;overflow:hidden}
+.hero:after{content:"♫";position:absolute;right:38px;top:8px;font-size:130px;color:#bba8df30;transform:rotate(12deg)}
+.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--lav-dark);font-weight:800}
+h1{font-size:clamp(29px,4vw,43px);line-height:1.25;margin:8px 0 10px;letter-spacing:.03em}
+.hero p{margin:0;max-width:650px;color:#6e657c}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:19px}
+.tag{background:#ffffffbd;border:1px solid #e8def5;color:#76648e;padding:5px 11px;border-radius:999px;font-size:12px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar,.panel{background:#ffffffd9;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.sidebar{padding:18px;position:sticky;top:16px}
+.side-title{font-weight:800;font-size:14px;margin:0 0 13px}
+.steps{display:grid;gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;color:#9a91a6;font-size:13px}
+.step .num{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#f2eef7;font-size:12px;font-weight:800}
+.step.active{background:#f1ebfb;color:var(--lav-dark);font-weight:800}
+.step.active .num{background:var(--lav);color:#fff}
+.step.done{color:#6f927e}
+.step.done .num{background:#e7f1e9;color:#548168}
+.sidebar-note{margin-top:18px;padding:12px;background:#fbf8ff;border-radius:13px;color:var(--muted);font-size:11px}
+.panel{padding:clamp(20px,3vw,34px);min-height:570px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.kicker{font-size:12px;color:var(--lav-dark);font-weight:800;letter-spacing:.12em}
+h2{font-size:25px;margin:4px 0 5px;line-height:1.35}
+.lead{color:var(--muted);font-size:14px;margin:0}
+.step-count{white-space:nowrap;border-radius:999px;background:#f5f0fc;color:#8068aa;padding:6px 11px;font-size:12px}
+.field{margin:22px 0}
+.field-title{font-weight:800;font-size:15px;margin-bottom:4px}
+.field-help{font-size:12px;color:var(--muted);margin-bottom:11px}
+.choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choice{border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px 12px;text-align:left;min-height:83px;transition:.18s}
+.choice:hover{border-color:#c7b4e7;transform:translateY(-1px)}
+.choice.selected{border:2px solid var(--lav);background:#f7f2ff;padding:12px 11px;box-shadow:0 4px 14px #9d82cf20}
+.choice strong{display:block;font-size:13px;margin-bottom:3px}
+.choice small{display:block;font-size:11px;color:var(--muted);line-height:1.45}
+.choice .emoji{font-size:19px;display:block;margin-bottom:4px}
+.option-list{display:flex;flex-wrap:wrap;gap:9px}
+.pill{border:1px solid var(--line);background:#fff;color:#645b70;border-radius:999px;padding:8px 14px;font-size:13px}
+.pill.selected{border-color:var(--lav);background:#f2ebfc;color:var(--lav-dark);font-weight:700}
+.inline-input{width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:#fff;color:var(--ink)}
+textarea.inline-input{min-height:90px;resize:vertical}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:20px;margin-top:28px}
+.btn{border:0;border-radius:13px;padding:11px 20px;font-weight:800;font-size:14px;transition:.18s}
+.btn-primary{background:linear-gradient(135deg,#a58bd3,#8065b3);color:white;box-shadow:0 7px 16px #8d72bd35}
+.btn-primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn-secondary{background:#f3eff8;color:#76648e}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.progress{height:6px;background:#eee8f5;border-radius:99px;overflow:hidden;margin:0 0 24px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#c3afe7,#8f75c2);border-radius:99px;transition:width .25s}
+.summary-box{background:linear-gradient(135deg,#faf7ff,#fffdf8);border:1px solid #e8def5;border-radius:18px;padding:18px;margin:16px 0}
+.summary-box h3{font-size:15px;margin:0 0 12px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edit-field label{display:block;font-size:12px;color:#766b83;font-weight:800;margin-bottom:5px}
+.edit-field input,.edit-field textarea,.edit-field select{width:100%;border:1px solid #e5ddec;background:#fff;border-radius:11px;padding:9px 10px;color:var(--ink);font-size:13px}
+.edit-field textarea{min-height:72px;resize:vertical}
+.full{grid-column:1/-1}
+.prompt-wrap{border:1px solid var(--line);border-radius:17px;overflow:hidden;margin-top:17px}
+.prompt-head{background:#f5f0fb;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.prompt-head strong{font-size:14px}
+.prompt-body{padding:15px}
+.prompt-body textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:Arial,sans-serif;font-size:13px;line-height:1.65;resize:vertical;color:#443b50}
+.info{font-size:12px;color:var(--muted);background:#fbf9fd;border-radius:12px;padding:12px;margin-top:13px}
+.success-note{display:none;color:#56816a;font-size:12px;margin-top:8px}
+.footer{color:#968da0;text-align:center;font-size:11px;margin-top:22px}
+.hidden{display:none!important}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{position:static}.steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.step{flex-direction:column;text-align:center;padding:7px 3px;font-size:10px;gap:4px}.sidebar-note{display:none}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{min-height:0}}
+@media(max-width:520px){.app{padding:15px 12px 35px}.hero{padding:25px 21px}.hero:after{right:15px;font-size:90px}.topbar{align-items:flex-start}.brand-sub{display:none}.field-row,.summary-grid{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr 1fr}.choice{min-height:78px;padding:10px}.panel-head{display:block}.step-count{display:inline-block;margin-top:10px}.nav-row .btn{padding:10px 14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">♫</div>
+      <div><div class="brand-name">音樂生成師</div><div class="brand-sub">MUSIC PROMPT CREATOR</div></div>
+    </div>
+    <div class="top-actions">
+      <button class="ghost-btn" id="restartTop" type="button">重新開始</button>
+      <button class="ghost-btn" id="aboutBtn" type="button">使用說明</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">CREATE YOUR OWN SOUNDTRACK</div>
+    <h1>為每個當下，創作適合自己的音樂。</h1>
+    <p>不必懂音樂術語，也不用花時間反覆搜尋。選擇你的情境與喜好，將腦海中的音樂想像整理成完整的生成提示詞。</p>
+    <div class="hero-tags"><span class="tag">情境式引導</span><span class="tag">中文需求摘要</span><span class="tag">英文 Prompt</span><span class="tag">純音樂設定</span></div>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <p class="side-title">創作步驟</p>
+      <div class="steps" id="stepsNav">
+        <div class="step active" data-step="0"><span class="num">1</span><span>使用情境</span></div>
+        <div class="step" data-step="1"><span class="num">2</span><span>情緒與風格</span></div>
+        <div class="step" data-step="2"><span class="num">3</span><span>音樂細節</span></div>
+        <div class="step" data-step="3"><span class="num">4</span><span>確認與生成</span></div>
+      </div>
+      <div class="sidebar-note">小提醒：本網站協助整理音樂需求並產生提示詞。完成後可複製英文 Prompt，到外部音樂生成平台使用。</div>
+    </aside>
+
+    <main class="panel">
+      <div class="progress"><span id="progressBar" style="width:25%"></span></div>
+      <section id="step0" class="wizard-step">
+        <div class="panel-head"><div><div class="kicker">STEP 01</div><h2>你想在什麼時候聽音樂？</h2><p class="lead">先從使用情境開始，讓後續的音樂設定更貼近你的需要。</p></div><span class="step-count">1 / 4</span></div>
+        <div class="field">
+          <div class="field-title">選擇使用情境</div>
+          <div class="field-help">選擇最接近你目前需求的一項。不同情境會提供相應的音樂設定方向。</div>
+          <div class="choice-grid" id="scenarioChoices"></div>
+        </div>
+        <div class="field">
+          <div class="field-title">想補充的情境描述（選填）</div>
+          <div class="field-help">例如：準備考試的晚上、清晨出門前、長途搭車時。這段文字會保留在中文摘要中；若希望放進英文 Prompt，請在最後的英文補充欄以英文填寫。</div>
+          <input id="scenarioNote" class="inline-input" placeholder="描述你現在的情境……">
+        </div>
+        <div class="nav-row"><span class="lead">先選擇情境，再開始設計音樂。</span><button class="btn btn-primary" id="next0">下一步 →</button></div>
+      </section>
+
+      <section id="step1" class="wizard-step hidden">
+        <div class="panel-head"><div><div class="kicker">STEP 02</div><h2>你希望音樂帶來什麼感受？</h2><p class="lead" id="scenarioIntro"></p></div><span class="step-count">2 / 4</span></div>
+        <div class="field"><div class="field-title">主要情緒與氛圍</div><div class="field-help">選擇最符合你期待的感受。</div><div class="choice-grid" id="moodChoices"></div></div>
+        <div class="field"><div class="field-title">音樂曲風</div><div class="field-help">可以選擇一種主要曲風，或組合兩種相近的方向。</div><div class="choice-grid" id="genreChoices"></div></div>
+        <div class="field"><div class="field-title">整體能量與速度</div><div class="field-help">設定音樂希望呈現的速度感。</div><div class="option-list" id="tempoChoices"></div></div>
+        <div class="nav-row"><button class="btn btn-secondary" id="back1">← 上一步</button><button class="btn btn-primary" id="next1">下一步 →</button></div>
+      </section>
+
+      <section id="step2" class="wizard-step hidden">
+        <div class="panel-head"><div><div class="kicker">STEP 03</div><h2>再為音樂加入更多細節</h2><p class="lead">調整節奏、旋律、樂器與音樂的發展方式，讓生成結果更接近你的想像。</p></div><span class="step-count">3 / 4</span></div>
+        <div class="field"><div class="field-title">節奏感</div><div class="option-list" id="rhythmChoices"></div></div>
+        <div class="field"><div class="field-title">旋律特色</div><div class="option-list" id="melodyChoices"></div></div>
+        <div class="field"><div class="field-title">主要樂器</div><div class="field-help">可複選，建議選擇 1–4 種，讓音樂配置保有清楚的方向。</div><div class="option-list" id="instrumentChoices"></div></div>
+        <div class="field"><div class="field-title">音樂如何發展？</div><div class="option-list" id="developmentChoices"></div></div>
+        <div class="field"><div class="field-title">希望避免的元素</div><div class="field-help">可複選，避免生成結果偏離你的期待。</div><div class="option-list" id="avoidChoices"></div></div>
+        <div class="field-row">
+          <div class="field"><div class="field-title">音樂長度</div><select id="duration" class="inline-input"><option value="around 1–2 minutes">約 1–2 分鐘</option><option value="around 2–3 minutes" selected>約 2–3 分鐘</option><option value="around 3–5 minutes">約 3–5 分鐘</option><option value="around 5 minutes or longer">約 5 分鐘以上</option><option value="a flexible length suitable for the situation">不特別限制</option></select></div>
+          <div class="field"><div class="field-title">音樂結尾</div><select id="ending" class="inline-input"><option value="a gentle and natural ending">自然柔和地結束</option><option value="a gradual fade-out">逐漸淡出</option><option value="a satisfying and resolved ending">完整、有收束感的結尾</option><option value="an uplifting and memorable ending">明亮、有記憶點的結尾</option></select></div>
+        </div>
+        <div class="nav-row"><button class="btn btn-secondary" id="back2">← 上一步</button><button class="btn btn-primary" id="next2">查看我的音樂設計 →</button></div>
+      </section>
+
+      <section id="step3" class="wizard-step hidden">
+        <div class="panel-head"><div><div class="kicker">STEP 04</div><h2>確認你的音樂需求</h2><p class="lead">先檢查中文摘要，再查看自動更新的英文 Prompt。你可以隨時修改設定。</p></div><span class="step-count">4 / 4</span></div>
+        <div class="summary-box">
+          <h3>✦ 中文需求摘要｜可直接編輯</h3>
+          <div class="summary-grid">
+            <div class="edit-field"><label for="editScenario">使用情境</label><input id="editScenario"></div>
+            <div class="edit-field"><label for="editMood">情緒與氛圍</label><input id="editMood"></div>
+            <div class="edit-field"><label for="editGenre">音樂曲風</label><input id="editGenre"></div>
+            <div class="edit-field"><label for="editTempo">速度感</label><input id="editTempo"></div>
+            <div class="edit-field"><label for="editRhythm">節奏感</label><input id="editRhythm"></div>
+            <div class="edit-field"><label for="editMelody">旋律特色</label><input id="editMelody"></div>
+            <div class="edit-field full"><label for="editInstruments">主要樂器</label><input id="editInstruments"></div>
+            <div class="edit-field full"><label for="editDevelopment">音樂發展</label><input id="editDevelopment"></div>
+            <div class="edit-field full"><label for="editAvoid">希望避免的元素</label><input id="editAvoid"></div>
+            <div class="edit-field"><label for="editDuration">音樂長度</label><input id="editDuration"></div>
+            <div class="edit-field"><label for="editEnding">音樂結尾</label><input id="editEnding"></div>
+            <div class="edit-field full"><label for="editNote">情境補充（中文備註）</label><textarea id="editNote"></textarea></div>
+          </div>
+          <div class="info">你可以直接修改以上中文欄位。英文 Prompt 會依照這些欄位即時更新。中文補充備註會保留供你確認；若要讓英文 Prompt 納入額外細節，請使用下方英文補充欄。</div>
+        </div>
+        <div class="field">
+          <div class="field-title">英文補充描述（選填）</div>
+          <div class="field-help">可用英文補充特定畫面、情緒或細節；這段內容會直接加入英文 Prompt。</div>
+          <textarea id="extraEnglish" class="inline-input" placeholder="For example: Make the melody feel like a quiet sunrise after a difficult night."></textarea>
+        </div>
+        <div class="prompt-wrap">
+          <div class="prompt-head"><strong>✦ English Music Generation Prompt</strong><button class="btn btn-primary" id="copyPrompt" type="button">複製 Prompt</button></div>
+          <div class="prompt-body"><textarea id="englishPrompt" spellcheck="false" aria-label="English music generation prompt"></textarea><div class="success-note" id="copyNotice">已複製英文 Prompt，可以前往音樂生成平台使用。</div></div>
+        </div>
+        <div class="info"><strong>使用方式：</strong>複製英文 Prompt 後，前往 Suno 等音樂生成平台，貼上提示詞開始創作。若平台提供 Instrumental 選項，請記得開啟，以符合本網站的純音樂設定。本網站不會自動將提示詞傳送至外部平台。</div>
+        <div class="field-row" style="margin-top:16px">
+          <a class="btn btn-secondary" href="https://suno.com/create" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">前往 Suno ↗</a>
+          <button class="btn btn-secondary" id="editAgain" type="button">← 返回修改選項</button>
+        </div>
+        <div class="nav-row"><button class="btn btn-secondary" id="back3">← 上一步</button><button class="btn btn-primary" id="restartBottom">重新創作一首音樂</button></div>
+      </section>
+    </main>
+  </div>
+  <footer class="footer">音樂生成師 · 將你的情境、心情與喜好，轉化成音樂創作的起點。</footer>
+</div>
+
+<div id="aboutModal" class="hidden" style="position:fixed;inset:0;background:#30263d77;z-index:10;display:grid;place-items:center;padding:20px">
+  <div style="max-width:520px;background:#fffdfb;border-radius:22px;padding:26px;box-shadow:0 20px 60px #30263d44">
+    <h2 style="margin-top:0">使用說明</h2>
+    <p style="font-size:14px;color:#71697b">「音樂生成師」透過情境式選項，協助你整理音樂需求，並產生可供音樂生成平台使用的英文提示詞。</p>
+    <ol style="font-size:13px;color:#71697b;padding-left:20px">
+      <li>選擇使用情境與希望的音樂感受。</li><li>設定曲風、速度、節奏、旋律、樂器與音樂發展。</li><li>確認並編輯中文需求摘要。</li><li>複製英文 Prompt，前往 Suno 等平台生成音樂。</li>
+    </ol>
+    <p style="font-size:12px;color:#948a9f">本網站使用預先設計的選項與文字組合規則整理提示詞，並未即時呼叫 AI 模型。英文補充欄可讓你自行加入英文細節。所有生成音樂仍取決於外部平台的模型與設定。</p>
+    <button class="btn btn-primary" id="closeAbout">我知道了</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const scenarios=[
+ {id:"study",name:"讀書／工作",emoji:"📚",desc:"專注、維持注意力或提升工作效率",intro:"讀書或工作時，你希望音樂如何陪伴你？",
+  moods:[["平靜專注","安定、柔和、不過度引人注意"],["明亮提神","清爽、愉悅，幫助恢復精神"],["溫暖陪伴","被理解、被支持，有情緒上的陪伴"],["沉浸投入","有層次、有氛圍，幫助進入狀態"]],
+  genres:[["Soft Piano + Ambient","柔和鋼琴與環境氛圍"],["Light Upbeat Pop","明亮輕快的流行音樂"],["Lo-fi Hip-hop","帶有輕柔節拍的 Lo-fi"],["Acoustic Instrumental","自然溫暖的原聲器樂"],["Cinematic Ambient","具有情緒層次的電影感氛圍"],["Classical Instrumental","古典器樂風格"]],
+  tempos:["緩慢而穩定","中慢速、平穩","中等速度","中快速度、輕快"],
+  rhythms:["幾乎沒有明顯節拍","柔和、規律的節奏","輕快但不強烈","穩定且有律動感"],
+  melodies:["簡單、柔和、不搶注意力","明亮、愉悅、容易記住","流暢、有層次的旋律","富有情感、逐漸發展"],
+  instruments:["鋼琴","電鋼琴","柔和弦樂","合成器","木吉他","輕柔鼓組","貝斯","環境音色"],
+  developments:["維持一致、簡潔的編曲","逐漸加入細節，但不過度變化","由安靜逐漸轉為明亮","由簡單逐漸堆疊出豐富層次"],
+  avoids:["人聲、歌唱與歌詞","強烈鼓點或重低音","過度複雜的旋律","突然的音量變化","過度戲劇化的轉折","過多環境音或白噪音"]},
+ {id:"exercise",name:"運動",emoji:"🏃",desc:"提升活力、節奏感與持續動力",intro:"運動時，你希望音樂帶來什麼樣的能量？",
+  moods:[["充滿活力","有精神、積極、充滿動力"],["熱血激勵","有衝勁，讓人想持續挑戰"],["輕快愉悅","心情愉快，運動起來更輕鬆"],["穩定耐力","持續、有規律，不容易分心"]],
+  genres:[["Upbeat Pop","明亮有活力的流行音樂"],["Electronic Pop","帶有電子元素的流行音樂"],["Dance Pop","節奏鮮明的舞曲流行風格"],["Rock Instrumental","有力量感的搖滾器樂"],["Funk Pop","律動鮮明、俏皮有趣"],["Hip-hop Instrumental","節奏感強烈的嘻哈器樂"]],
+  tempos:["中等速度","中快速度","快速、有衝勁","依運動節奏穩定推進"],
+  rhythms:["輕快規律","明確、有推進感","強烈且有律動","穩定重複、適合持續運動"],
+  melodies:["明亮、容易記住","有力量感、充滿動能","簡潔、重複且有記憶點","活潑、有變化"],
+  instruments:["電子合成器","鼓組","貝斯","電吉他","鍵盤","打擊樂器","銅管樂器"],
+  developments:["從頭到尾維持穩定能量","逐漸堆疊，提升興奮感","隨節奏持續推進","段落變化明確，保持新鮮感"],
+  avoids:["人聲、歌唱與歌詞","過於緩慢的節奏","過度柔和、缺乏動力","刺耳或過度激烈的聲響","複雜而不規律的節奏"]},
+ {id:"sleep",name:"睡眠",emoji:"🌙",desc:"放鬆身心、準備入睡",intro:"睡前聆聽時，你希望音樂營造什麼氛圍？",
+  moods:[["安穩放鬆","柔和、平靜，讓身心慢慢安定"],["溫柔療癒","溫暖、安心，有被照顧的感覺"],["寧靜沉靜","安靜、簡單、不受打擾"],["夢幻朦朧","空靈、柔軟，帶有夢境感"]],
+  genres:[["Ambient","寬廣、柔和的環境氛圍音樂"],["Soft Piano","簡單柔和的鋼琴器樂"],["Minimalist Instrumental","極簡、留白較多的器樂"],["Dreamy Electronic","夢幻柔和的電子音樂"],["Classical Soft Instrumental","溫柔古典器樂"]],
+  tempos:["非常緩慢","緩慢而穩定","自由、沒有明顯速度感"],
+  rhythms:["沒有明顯節拍","非常柔和的規律節奏","緩慢、平穩的律動"],
+  melodies:["簡單、稀疏、重複","柔和、流暢、不突出","空靈、朦朧的旋律","緩慢而自然地變化"],
+  instruments:["柔和鋼琴","電鋼琴","柔和合成器 Pad","弦樂長音","木吉他","鐘琴","環境音色"],
+  developments:["全程維持安靜與一致","逐漸簡化、慢慢淡出","緩慢而細微地變化"],
+  avoids:["人聲、歌唱與歌詞","強烈節拍或鼓聲","突然的音量變化","明顯的情緒高潮","複雜或快速的旋律","刺耳、高頻或強烈聲響"]},
+ {id:"relax",name:"放鬆／冥想",emoji:"🪷",desc:"舒緩壓力、沉澱思緒",intro:"放鬆時，你想讓音樂帶來什麼感受？",
+  moods:[["平靜安定","安穩、柔和，讓思緒慢下來"],["療癒溫暖","柔軟、被理解與照顧"],["空靈夢幻","輕盈、寬廣、帶有想像空間"],["自然舒暢","清新、自在、沒有壓迫感"]],
+  genres:[["Ambient","柔和寬廣的環境氛圍"],["Meditative Instrumental","適合沉澱思緒的器樂"],["Soft Piano","柔和鋼琴旋律"],["New Age","空靈、舒緩的新世紀音樂"],["Acoustic Instrumental","自然溫暖的原聲器樂"]],
+  tempos:["緩慢","中慢速","自由、沒有固定速度"],
+  rhythms:["沒有明顯節拍","柔和、緩慢的節奏","自然流動、不規則"],
+  melodies:["簡單、重複、平靜","流暢、柔和","空靈、舒展","細膩、有情緒層次"],
+  instruments:["鋼琴","柔和合成器 Pad","弦樂","木吉他","鐘琴","長笛","環境音色"],
+  developments:["保持簡單與平穩","緩慢、細微地增加層次","逐漸淡出，回到寧靜","自然流動，不強調明顯段落"],
+  avoids:["人聲、歌唱與歌詞","強烈鼓點","突然的音量變化","過度複雜的編曲","緊張或沉重的情緒","過度明顯的高潮"]},
+ {id:"travel",name:"旅行／通勤",emoji:"🚆",desc:"搭配沿途風景與移動中的心情",intro:"旅行或通勤途中，你希望音樂陪你感受什麼？",
+  moods:[["自由愜意","自在、舒展、沒有拘束"],["明亮期待","愉快、充滿期待與好奇"],["懷舊沉思","帶有回憶感，適合看著窗外"],["浪漫電影感","像電影場景般有畫面與情緒"]],
+  genres:[["Indie Pop Instrumental","清新、有個性的獨立流行器樂"],["Cinematic Ambient","具有畫面感的電影氛圍"],["Acoustic Pop","自然溫暖的原聲流行"],["Chill Electronic","輕柔、有律動的電子音樂"],["Soft Rock","溫和而有推進感的搖滾"]],
+  tempos:["緩慢、悠閒","中等速度","中快速度、輕快","隨情緒自然起伏"],
+  rhythms:["柔和、平穩","輕快、有律動","流暢、持續推進","自由、沒有強烈節拍"],
+  melodies:["流暢、容易記住","帶有懷舊感","明亮、愉悅","富有電影感與情緒層次"],
+  instruments:["鋼琴","木吉他","合成器","弦樂","鼓組","貝斯","電吉他"],
+  developments:["維持輕鬆、穩定的氛圍","逐漸加入不同層次","情緒由平靜轉為明亮","像旅程般自然展開"],
+  avoids:["人聲、歌唱與歌詞","過度強烈的鼓點","過度沉重的情緒","突兀的段落轉換","過於單調、缺乏旋律"]},
+ {id:"party",name:"聚會／社交",emoji:"🎉",desc:"營造歡樂氣氛、陪伴朋友相聚",intro:"聚會時，你希望音樂營造什麼氣氛？",
+  moods:[["歡樂熱鬧","愉快、活潑、充滿笑聲"],["輕鬆自在","舒服、有趣、不過度喧鬧"],["活力十足","有動感，讓氣氛熱絡"],["時尚有型","俐落、現代、有風格"]],
+  genres:[["Pop Instrumental","流行音樂器樂風格"],["Dance Pop","明亮有節奏感的舞曲流行"],["Funk","俏皮、有律動的放克"],["Disco-inspired","復古、歡樂的迪斯可風格"],["Electronic Pop","現代電子流行音樂"]],
+  tempos:["中等速度","中快速度","快速、活潑","節奏鮮明、持續推進"],
+  rhythms:["輕快規律","明確、有律動感","活潑、富有彈性","強烈而穩定"],
+  melodies:["明亮、容易記住","活潑、俏皮","簡潔、有記憶點","旋律豐富、有變化"],
+  instruments:["合成器","鼓組","貝斯","鍵盤","銅管樂器","電吉他","打擊樂器"],
+  developments:["維持活潑而穩定的氣氛","逐漸堆疊，讓氣氛更熱絡","段落變化明確","持續保持輕快與律動"],
+  avoids:["人聲、歌唱與歌詞","過於緩慢或沉悶","刺耳、失衡的音色","過度複雜的編曲","突然中斷或突兀轉折"]},
+ {id:"emotion",name:"情緒陪伴／表達",emoji:"💜",desc:"依照心情，尋找安慰、鼓勵或情緒出口",intro:"你希望音樂如何回應現在的心情？",
+  moods:[["溫暖安慰","被理解、被擁抱、有人陪伴"],["感動鼓勵","逐漸累積情緒，帶來希望與力量"],["平靜療癒","讓心情慢慢沉澱與舒緩"],["釋放情緒","有情緒張力，讓感受得以表達"],["明亮振作","從低落慢慢走向積極與明亮"]],
+  genres:[["Emotional Cinematic","具有情緒推進與電影感的器樂"],["Soft Piano + Ambient","柔和鋼琴與環境氛圍"],["Cinematic Strings","以弦樂營造情緒層次"],["Acoustic Instrumental","溫暖自然的原聲器樂"],["Dreamy Ambient","空靈、朦朧的氛圍音樂"],["Melancholic Piano","帶有淡淡憂傷的鋼琴器樂"]],
+  tempos:["緩慢","中慢速","中等速度","依情緒自然起伏"],
+  rhythms:["沒有明顯節拍","柔和、平穩","緩慢而有推進感","逐漸增強的節奏"],
+  melodies:["溫柔、簡單、親近","富有情感、容易引起共鳴","逐漸展開、層層遞進","帶有淡淡憂傷與懷舊感","明亮、有希望感"],
+  instruments:["鋼琴","弦樂","柔和合成器 Pad","木吉他","大提琴","柔和鼓組","電鋼琴","合唱感弦樂音色"],
+  developments:["從淡淡憂傷逐漸轉為溫暖","由簡單旋律逐漸堆疊情緒","逐漸形成感動、希望的高潮","全程維持溫柔、安定的氛圍","由低沉慢慢走向明亮"],
+  avoids:["人聲、歌唱與歌詞","過度戲劇化的編曲","過於沉重、絕望的情緒","強烈或突兀的鼓點","情緒變化太少、過於單調"]},
+ {id:"custom",name:"其他／自訂情境",emoji:"✨",desc:"自己描述使用時刻與想要的音樂方向",intro:"用你自己的方式描述情境，再選擇希望音樂帶來的感受。",
+  moods:[["平靜放鬆","安定、柔和、舒適"],["明亮愉快","清爽、積極、有活力"],["溫暖陪伴","安心、被理解、有支持感"],["感動深刻","富有情緒層次與感染力"],["自由探索","不預設方向，保留創作空間"]],
+  genres:[["Ambient","環境氛圍音樂"],["Soft Piano","柔和鋼琴器樂"],["Upbeat Pop","明亮輕快流行音樂"],["Cinematic Instrumental","電影感器樂"],["Acoustic Instrumental","原聲器樂"],["Electronic Instrumental","電子器樂"],["Classical Instrumental","古典器樂"]],
+  tempos:["緩慢","中慢速","中等速度","中快速度","快速","依需求自由安排"],
+  rhythms:["沒有明顯節拍","柔和規律","輕快有律動","強烈鮮明","自由流動"],
+  melodies:["簡單柔和","明亮愉悅","流暢有記憶點","富有情緒層次","自由探索"],
+  instruments:["鋼琴","電鋼琴","弦樂","合成器","木吉他","鼓組","貝斯","長笛","鐘琴","環境音色"],
+  developments:["維持一致、平穩","逐漸增加層次","由安靜走向明亮","逐漸堆疊情緒","自然流動、自由變化"],
+  avoids:["人聲、歌唱與歌詞","強烈鼓點","過度複雜的旋律","突然的音量變化","過度戲劇化的轉折"]}
+];
+const state={step:0,scenario:"study",scenarioNote:"",mood:0,genre:0,tempo:1,rhythm:1,melody:0,instruments:[],development:0,avoids:[],duration:"around 2–3 minutes",ending:"a gentle and natural ending",extraEnglish:""};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function current(){return scenarios.find(s=>s.id===state.scenario)||scenarios[0]}
+function renderChoices(){
+ const s=current();
+ $("scenarioChoices").innerHTML=scenarios.map(x=>`<button type="button" class="choice ${state.scenario===x.id?"selected":""}" data-scenario="${x.id}"><span class="emoji">${x.emoji}</span><strong>${x.name}</strong><small>${x.desc}</small></button>`).join("");
+ $("scenarioChoices").querySelectorAll("[data-scenario]").forEach(b=>b.addEventListener("click",()=>{state.scenario=b.dataset.scenario;state.mood=0;state.genre=0;state.tempo=0;state.rhythm=0;state.melody=0;state.instruments=[];state.development=0;state.avoids=[];renderChoices();}));
+ $("scenarioIntro").textContent=s.intro;
+ renderChoiceCards("moodChoices",s.moods,"mood",false);
+ renderChoiceCards("genreChoices",s.genres,"genre",false);
+ renderPills("tempoChoices",s.tempos,"tempo",false);
+ renderPills("rhythmChoices",s.rhythms,"rhythm",false);
+ renderPills("melodyChoices",s.melodies,"melody",false);
+ renderPills("instrumentChoices",s.instruments,"instruments",true);
+ renderPills("developmentChoices",s.developments,"development",false);
+ renderPills("avoidChoices",s.avoids,"avoids",true);
+}
+function renderChoiceCards(id,items,key,multi){
+ $(id).innerHTML=items.map((item,i)=>{const label=item[0],desc=item[1];const selected=multi?state[key].includes(i):state[key]===i;return `<button type="button" class="choice ${selected?"selected":""}" data-index="${i}"><strong>${esc(label)}</strong><small>${esc(desc)}</small></button>`}).join("");
+ $(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.index;if(multi){state[key]=state[key].includes(i)?state[key].filter(x=>x!==i):[...state[key],i]}else state[key]=i;renderChoices()}));
+}
+function renderPills(id,items,key,multi){
+ $(id).innerHTML=items.map((item,i)=>{const selected=multi?state[key].includes(i):state[key]===i;return `<button type="button" class="pill ${selected?"selected":""}" data-index="${i}">${esc(item)}</button>`}).join("");
+ $(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.index;if(multi){state[key]=state[key].includes(i)?state[key].filter(x=>x!==i):[...state[key],i]}else state[key]=i;renderChoices()}));
+}
+const moodDescriptions={
+ "平靜專注":"a calm, peaceful, and focused atmosphere","明亮提神":"a bright, refreshing, and uplifting atmosphere","溫暖陪伴":"a warm, comforting, and supportive atmosphere","沉浸投入":"an immersive atmosphere with a sense of depth",
+ "充滿活力":"an energetic and motivating atmosphere","熱血激勵":"a powerful, inspiring, and driven atmosphere","輕快愉悅":"a cheerful and lighthearted atmosphere","穩定耐力":"a steady and persistent atmosphere",
+ "安穩放鬆":"a peaceful and soothing atmosphere","溫柔療癒":"a gentle, warm, and reassuring atmosphere","寧靜沉靜":"a quiet and deeply tranquil atmosphere","夢幻朦朧":"a dreamy, soft, and floating atmosphere",
+ "平靜安定":"a calm and balanced atmosphere","療癒溫暖":"a comforting and nurturing atmosphere","空靈夢幻":"an airy, spacious, and dreamlike atmosphere","自然舒暢":"a fresh, natural, and effortless atmosphere",
+ "自由愜意":"a relaxed and free-spirited atmosphere","明亮期待":"a bright and hopeful atmosphere","懷舊沉思":"a nostalgic and reflective atmosphere","浪漫電影感":"a romantic and cinematic atmosphere",
+ "歡樂熱鬧":"a joyful, lively, and festive atmosphere","輕鬆自在":"a relaxed and sociable atmosphere","活力十足":"an energetic and vibrant atmosphere","時尚有型":"a stylish and contemporary atmosphere",
+ "溫暖安慰":"a warm, reassuring, and comforting atmosphere","感動鼓勵":"a deeply moving, encouraging, and hopeful atmosphere","平靜療癒":"a peaceful and healing atmosphere","釋放情緒":"an emotionally expressive and cathartic atmosphere","明亮振作":"a bright, uplifting, and encouraging atmosphere",
+ "平靜放鬆":"a calm and relaxing atmosphere","明亮愉快":"a bright and cheerful atmosphere","感動深刻":"a moving and emotionally rich atmosphere","自由探索":"an open-ended and exploratory atmosphere"
+};
+const tempoMap={"非常緩慢":"a very slow tempo","緩慢":"a slow tempo","緩慢而穩定":"a slow and steady tempo","中慢速、平穩":"a moderately slow and steady tempo","中等速度":"a moderate tempo","中快速度、輕快":"a moderately fast and light tempo","中快速度":"a moderately fast tempo","快速、有衝勁":"a fast and energetic tempo","快速":"a fast tempo","依運動節奏穩定推進":"a steady tempo that supports continuous movement","隨情緒自然起伏":"a flexible tempo that follows the emotional progression","自由、沒有固定速度":"a flexible, free-flowing tempo","依需求自由安排":"a tempo that best supports the intended mood"};
+const rhythmMap={"幾乎沒有明顯節拍":"very little emphasis on a distinct beat","沒有明顯節拍":"no prominent beat","柔和、規律的節奏":"a soft and steady rhythm","輕快但不強烈":"a light and lively but restrained rhythm","穩定且有律動感":"a steady groove with a clear sense of movement","輕快規律":"a light and regular rhythm","明確、有推進感":"a clear rhythm that creates forward momentum","強烈且有律動":"a strong, groove-driven rhythm","穩定重複、適合持續運動":"a consistent, repeating rhythm suitable for sustained movement","柔和的規律節奏":"a gentle and regular rhythm","緩慢、平穩的律動":"a slow and even pulse","自然流動、不規則":"a naturally flowing rhythm without a rigid pattern","柔和、平穩":"a soft and steady rhythm","輕快、有律動":"a light, rhythmic groove","流暢、持續推進":"a flowing rhythm with gentle forward motion","自由、沒有強烈節拍":"a free-flowing rhythm without a strong beat","活潑、富有彈性":"a playful and bouncy rhythm","強烈而穩定":"a strong and steady beat","沒有固定速度":"a free-flowing rhythm","自由流動":"a free-flowing rhythmic feel","強烈鮮明":"a bold and clearly defined rhythm"};
+const melodyMap={"簡單、柔和、不搶注意力":"simple, gentle melodies that do not demand too much attention","明亮、愉悅、容易記住":"bright, cheerful, and memorable melodies","流暢、有層次的旋律":"smooth melodies with a sense of development","富有情感、逐漸發展":"expressive melodies that gradually unfold","明亮、容易記住":"bright and memorable melodies","有力量感、充滿動能":"powerful melodies full of momentum","簡潔、重複且有記憶點":"simple, repeating, and memorable melodic phrases","活潑、有變化":"playful melodies with variation","簡單、稀疏、重複":"simple, sparse, and repeating melodic phrases","柔和、流暢、不突出":"soft, flowing melodies that remain unobtrusive","空靈、朦朧的旋律":"airy and dreamy melodic lines","緩慢而自然地變化":"melodies that change slowly and naturally","簡單、重複、平靜":"simple, repeating, and peaceful melodies","流暢、柔和":"smooth and gentle melodies","空靈、舒展":"airy and spacious melodies","細膩、有情緒層次":"delicate melodies with emotional depth","流暢、容易記住":"flowing and memorable melodies","帶有懷舊感":"nostalgic melodic phrases","明亮、愉悅":"bright and cheerful melodies","富有電影感與情緒層次":"cinematic melodies with emotional depth","明亮、容易記住":"bright and memorable melodies","活潑、俏皮":"playful and lively melodies","簡潔、有記憶點":"concise and memorable melodic phrases","旋律豐富、有變化":"rich melodies with variation","溫柔、簡單、親近":"gentle, simple, and intimate melodies","富有情感、容易引起共鳴":"expressive melodies that feel emotionally relatable","逐漸展開、層層遞進":"melodies that gradually unfold and build in layers","帶有淡淡憂傷與懷舊感":"slightly melancholic and nostalgic melodies","明亮、有希望感":"bright and hopeful melodies","簡單柔和":"simple and gentle melodies","明亮愉悅":"bright and cheerful melodies","流暢有記憶點":"flowing and memorable melodies","自由探索":"melodies that leave room for creative exploration"};
+function selectedText(key,items){const i=state[key];return Array.isArray(i)?i.map(n=>items[n]).join("、"):(items[i]??items[0]??"未設定")}
+function summaryValues(){
+ const s=current(),m=s.moods[state.mood]||s.moods[0],g=s.genres[state.genre]||s.genres[0];
+ return {
+ scenario:s.name,mood:m[0]+"（"+m[1]+"）",genre:g[0]+"（"+g[1]+"）",tempo:s.tempos[state.tempo]||s.tempos[0],
+ rhythm:s.rhythms[state.rhythm]||s.rhythms[0],melody:s.melodies[state.melody]||s.melodies[0],
+ instruments:state.instruments.map(i=>s.instruments[i]).join("、")||"依曲風自然安排",
+ development:s.developments[state.development]||s.developments[0],
+ avoid:state.avoids.map(i=>s.avoids[i]).join("、")||"無特別限制",
+ duration:state.duration,ending:state.ending==="a gentle and natural ending"?"自然柔和地結束":state.ending==="a gradual fade-out"?"逐漸淡出":state.ending==="a satisfying and resolved ending"?"完整、有收束感的結尾":"明亮、有記憶點的結尾",
+ note:$("scenarioNote").value.trim()
+ };
+}
+const editIds={scenario:"editScenario",mood:"editMood",genre:"editGenre",tempo:"editTempo",rhythm:"editRhythm",melody:"editMelody",instruments:"editInstruments",development:"editDevelopment",avoid:"editAvoid",duration:"editDuration",ending:"editEnding",note:"editNote"};
+let summaryInitialized=false;
+function populateSummary(){
+ const v=summaryValues();
+ Object.entries(editIds).forEach(([k,id])=>$(id).value=v[k]);
+ summaryInitialized=true;updatePrompt();
+}
+function promptFromEdits(){
+ const v={};Object.entries(editIds).forEach(([k,id])=>v[k]=$(id).value.trim());
+ const s=current();
+ const moodName=v.mood.split("（")[0];
+ const mood=moodDescriptions[moodName]||"an atmosphere that matches the listener's intended feeling";
+ const scenarioEnglish={"讀書／工作":"studying or working","運動":"exercising","睡眠":"winding down for sleep","放鬆／冥想":"relaxation or meditation","旅行／通勤":"traveling or commuting","聚會／社交":"a social gathering","情緒陪伴／表達":"emotional support and expression","其他／自訂情境":"a personally defined situation"}[v.scenario]||"the intended situation";
+ const tempo=tempoMap[v.tempo]||"a moderate, balanced tempo";
+ const rhythm=rhythmMap[v.rhythm]||"a balanced and supportive rhythmic feel";
+ const melody=melodyMap[v.melody]||"clear, expressive, and well-shaped melodies";
+ const instrumentEnglish={"鋼琴":"piano","柔和鋼琴":"soft piano","電鋼琴":"electric piano","柔和弦樂":"warm strings","弦樂":"strings","合成器":"synthesizers","柔和合成器 Pad":"soft ambient synth pads","木吉他":"acoustic guitar","輕柔鼓組":"soft drums","鼓組":"drums","貝斯":"bass","環境音色":"subtle ambient textures","打擊樂器":"percussion","電吉他":"electric guitar","鍵盤":"keyboard","銅管樂器":"brass instruments","大提琴":"cello","鐘琴":"glockenspiel","長笛":"flute","合唱感弦樂音色":"layered, choir-like strings"};
+ const instruments=v.instruments==="依曲風自然安排"?"instruments that naturally complement the selected style":v.instruments.split("、").map(x=>instrumentEnglish[x]||x).join(", ");
+ const developmentMap={"維持一致、簡潔的編曲":"Keep the arrangement consistent, simple, and unobtrusive throughout.","逐漸加入細節，但不過度變化":"Gradually introduce subtle details without making the arrangement too busy.","由安靜逐漸轉為明亮":"Let the music gradually move from a quiet mood toward a brighter feeling.","由簡單逐漸堆疊出豐富層次":"Build the arrangement gradually, adding layers and depth over time.","從頭到尾維持穩定能量":"Maintain a consistent level of energy throughout the track.","逐漸堆疊，提升興奮感":"Gradually build layers and energy as the track progresses.","隨節奏持續推進":"Let the music move forward steadily with the rhythm.","段落變化明確，保持新鮮感":"Use clear section changes to keep the music engaging.","全程維持安靜與一致":"Keep the music quiet and consistent throughout.","逐漸簡化、慢慢淡出":"Gradually simplify the arrangement and gently fade out.","緩慢而細微地變化":"Allow subtle and gradual changes over time.","保持簡單與平穩":"Keep the arrangement simple and steady.","緩慢、細微地增加層次":"Introduce layers slowly and subtly.","逐漸淡出，回到寧靜":"Gradually fade back into a peaceful atmosphere.","自然流動，不強調明顯段落":"Let the music flow naturally without emphasizing distinct sections.","維持輕鬆、穩定的氛圍":"Maintain a relaxed and steady atmosphere.","逐漸加入不同層次":"Gradually introduce additional musical layers.","情緒由平靜轉為明亮":"Let the mood gradually shift from calm to bright.","像旅程般自然展開":"Allow the music to unfold naturally, like a journey.","維持活潑而穩定的氣氛":"Maintain a lively yet steady atmosphere.","逐漸堆疊，讓氣氛更熱絡":"Gradually build the arrangement to make the atmosphere livelier.","持續保持輕快與律動":"Keep the music light, upbeat, and rhythmic throughout.","由淡淡憂傷逐漸轉為溫暖":"Begin with a hint of sadness and gradually move toward warmth.","由簡單旋律逐漸堆疊情緒":"Build emotional depth through gradually layered melodic development.","逐漸形成感動、希望的高潮":"Build toward a moving and hopeful emotional climax.","全程維持溫柔、安定的氛圍":"Maintain a gentle and reassuring atmosphere throughout.","由低沉慢慢走向明亮":"Gradually move from a subdued mood toward a brighter feeling.","由安靜走向明亮":"Gradually develop from a quiet mood into a brighter one.","逐漸堆疊情緒":"Gradually build emotional intensity.","自然流動、自由變化":"Allow the music to flow and evolve freely."};
+ const development=developmentMap[v.development]||"Develop the music naturally in a way that supports the intended mood.";
+ const avoidMap={"人聲、歌唱與歌詞":"vocals, singing, and lyrics","強烈鼓點或重低音":"strong drum beats or heavy bass","過度複雜的旋律":"overly complex melodies","突然的音量變化":"sudden changes in volume","過度戲劇化的轉折":"overly dramatic transitions","過多環境音或白噪音":"excessive environmental sounds or white noise","過於緩慢的節奏":"an overly slow tempo","過度柔和、缺乏動力":"an overly soft sound that lacks energy","刺耳或過度激烈的聲響":"harsh or excessively intense sounds","複雜而不規律的節奏":"complex and irregular rhythms","強烈節拍或鼓聲":"strong beats or prominent drums","明顯的情緒高潮":"a pronounced emotional climax","複雜或快速的旋律":"complex or fast melodies","高頻或強烈聲響":"harsh high-frequency or intense sounds","過度複雜的編曲":"overly complex arrangements","緊張或沉重的情緒":"tense or overly heavy emotions","過度明顯的高潮":"an overly pronounced climax","過度沉重的情緒":"an excessively heavy mood","過於單調、缺乏旋律":"a monotonous sound without a clear melody","過於緩慢或沉悶":"an overly slow or dull atmosphere","刺耳、失衡的音色":"harsh or unbalanced sounds","過度單調":"an overly monotonous arrangement"};
+ const avoid=v.avoid==="無特別限制"?"":v.avoid.split("、").map(x=>avoidMap[x]||"unwanted or distracting musical elements").join(", ");
+ const ending=v.ending==="逐漸淡出"?"a gradual fade-out":v.ending==="完整、有收束感的結尾"?"a satisfying and resolved ending":v.ending==="明亮、有記憶點的結尾"?"an uplifting and memorable ending":"a gentle and natural ending";
+ const extra=$("extraEnglish").value.trim();
+ let p=`Create an original instrumental music piece for ${scenarioEnglish}.
+
+The intended mood is ${mood}. The music should communicate this feeling clearly and naturally.
+
+Use a ${v.genre.split("（")[0]} style. Feature ${instruments}.
+
+Use ${tempo} with ${rhythm}. The melody should be ${melody}.
+
+${development}
+
+The overall arrangement should feel cohesive and thoughtfully balanced, with smooth transitions between musical sections. Make the music suitable for ${v.scenario.toLowerCase()}, and let its musical character support the listener's intended experience.
+
+Aim for ${v.duration}. End with ${ending}.
+
+Instrumental only: no vocals, no singing, and no lyrics.${avoid?`\n\nAvoid ${avoid}.`:""}`;
+ if(extra)p+=`\n\nAdditional creative direction: ${extra}`;
+ return p.replace(/\n{3,}/g,"\n\n").trim();
+}
+function updatePrompt(){
+ if(!summaryInitialized)return;
+ $("englishPrompt").value=promptFromEdits();
+}
+function showStep(n){
+ state.step=n;
+ document.querySelectorAll(".wizard-step").forEach((el,i)=>el.classList.toggle("hidden",i!==n));
+ document.querySelectorAll(".step").forEach((el,i)=>{el.classList.toggle("active",i===n);el.classList.toggle("done",i<n)});
+ $("progressBar").style.width=((n+1)*25)+"%";
+ if(n===1||n===2)renderChoices();
+ if(n===3&&!summaryInitialized)populateSummary();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("next0").addEventListener("click",()=>showStep(1));
+$("back1").addEventListener("click",()=>showStep(0));
+$("next1").addEventListener("click",()=>showStep(2));
+$("back2").addEventListener("click",()=>showStep(1));
+$("next2").addEventListener("click",()=>{summaryInitialized=false;showStep(3)});
+$("back3").addEventListener("click",()=>showStep(2));
+$("editAgain").addEventListener("click",()=>showStep(2));
+["editScenario","editMood","editGenre","editTempo","editRhythm","editMelody","editInstruments","editDevelopment","editAvoid","editDuration","editEnding","editNote","extraEnglish"].forEach(id=>$(id).addEventListener("input",updatePrompt));
+$("scenarioNote").addEventListener("input",()=>{if(summaryInitialized){$("editNote").value=$("scenarioNote").value;updatePrompt()}});
+$("duration").addEventListener("change",()=>state.duration=$("duration").value);
+$("ending").addEventListener("change",()=>state.ending=$("ending").value);
+$("copyPrompt").addEventListener("click",async()=>{
+ const text=$("englishPrompt").value;
+ try{await navigator.clipboard.writeText(text);$("copyNotice").style.display="block";$("copyPrompt").textContent="已複製 ✓";setTimeout(()=>{$("copyNotice").style.display="none";$("copyPrompt").textContent="複製 Prompt"},2400)}
+ catch(e){$("englishPrompt").focus();$("englishPrompt").select();$("copyNotice").textContent="瀏覽器未允許自動複製，請使用 Ctrl/Cmd + C 複製。";$("copyNotice").style.display="block"}
+});
+function restart(){if(!confirm("確定要清除目前設定並重新開始嗎？"))return;Object.assign(state,{step:0,scenario:"study",scenarioNote:"",mood:0,genre:0,tempo:1,rhythm:1,melody:0,instruments:[],development:0,avoids:[],duration:"around 2–3 minutes",ending:"a gentle and natural ending",extraEnglish:""});$("scenarioNote").value="";$("extraEnglish").value="";$("duration").value=state.duration;$("ending").value=state.ending;summaryInitialized=false;renderChoices();showStep(0)}
+$("restartTop").addEventListener("click",restart);$("restartBottom").addEventListener("click",restart);
+$("aboutBtn").addEventListener("click",()=>{$("aboutModal").classList.remove("hidden");$("aboutModal").style.display="grid"});
+$("closeAbout").addEventListener("click",()=>{$("aboutModal").classList.add("hidden");$("aboutModal").style.display="none"});
+$("aboutModal").addEventListener("click",e=>{if(e.target===$("aboutModal")){$("aboutModal").classList.add("hidden");$("aboutModal").style.display="none"}});
+$("scenarioNote").value="";renderChoices();showStep(0);
+})();
+</script>
+</body>
+</html>
